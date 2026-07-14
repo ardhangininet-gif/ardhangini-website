@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Account</h1>
+    <div class="subtitle">Manage your admin login</div>
+  </div>
+</div>
+
+<div class="card" style="max-width:460px; margin-bottom:24px;">
+  <h2 class="section-title">Change Email</h2>
+  <p class="section-sub">Logged in as <strong>{{ user.email }}</strong></p>
+  <form method="POST">
+    <input type="hidden" name="form_type" value="email">
+    <div class="field"><label>New Email Address</label><input type="email" name="new_email" value="{{ user.email }}" required></div>
+    <div class="field"><label>Current Password</label><input type="password" name="current_password_email" required></div>
+    <button type="submit" class="btn btn-primary">Update Email</button>
+  </form>
+</div>
+
+<div class="card" style="max-width:460px;">
+  <h2 class="section-title">Change Password</h2>
+  <p class="section-sub">Logged in as <strong>{{ user.email }}</strong></p>
+  <form method="POST">
+    <input type="hidden" name="form_type" value="password">
+    <div class="field"><label>Current Password</label><input type="password" name="current_password" required></div>
+    <div class="field"><label>New Password</label><input type="password" name="new_password" required></div>
+    <div class="field"><label>Confirm New Password</label><input type="password" name="confirm_password" required></div>
+    <button type="submit" class="btn btn-primary">Update Password</button>
+  </form>
+</div>
+{% endblock %}

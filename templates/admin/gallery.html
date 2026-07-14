@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% block title %}Gallery{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Gallery Photos</h1>
+    <div class="subtitle">Upload new photos or delete existing ones — changes appear on the website's Gallery page instantly</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <h2 class="section-title">Upload Photos</h2>
+  <p class="section-sub">jpg, jpeg, png, webp or gif — you can select multiple files at once</p>
+  <form method="POST" action="{{ url_for('admin_gallery_upload') }}" enctype="multipart/form-data">
+    <div class="grid-2">
+      <div class="field">
+        <label>Photos</label>
+        <input type="file" name="photos" accept="image/*" multiple required>
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select name="category">
+          {% for c in categories %}
+          <option value="{{ c }}">{{ c|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Alt Text / Caption (optional, applies to all selected photos)</label>
+      <input type="text" name="alt_text" placeholder="e.g. Mandap decor with marigold flowers">
+    </div>
+    <button type="submit" class="btn btn-primary">Upload</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2 class="section-title">Uploaded Photos ({{ images|length }})</h2>
+  <p class="section-sub">These photos appear on the Gallery page in addition to the site's built-in photos</p>
+
+  {% if images %}
+  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; margin-top:16px;">
+    {% for img in images %}
+    <div style="border:1px solid var(--ivory-300); border-radius:10px; overflow:hidden; background:#fff;">
+      <img src="{{ url_for('frontend_files', filename='assets/images/gallery_uploads/' + img.filename) }}"
+           alt="{{ img.alt_text }}" style="width:100%; height:130px; object-fit:cover; display:block;">
+      <div style="padding:10px;">
+        <span class="badge badge-new" style="margin-bottom:8px; display:inline-block;">{{ img.category|capitalize }}</span>
+        <form method="POST" action="{{ url_for('admin_gallery_delete', iid=img.id) }}" onsubmit="return confirm('Delete this photo permanently?');">
+          <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="color:var(--ink-500); margin-top:16px;">No photos uploaded yet. Use the form above to add some.</p>
+  {% endif %}
+</div>
+{% endblock %}

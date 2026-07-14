@@ -1,0 +1,94 @@
+{% extends "admin/base.html" %}
+{% block title %}Enquiries{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Enquiries</h1>
+    <div class="subtitle">Track every enquiry received from the Enquire &amp; Contact forms</div>
+  </div>
+</div>
+
+<div class="card">
+  <form method="GET" class="filters">
+    <div class="field">
+      <label>Search</label>
+      <input type="text" name="q" value="{{ q }}" placeholder="Name, phone, or email">
+    </div>
+    <div class="field">
+      <label>Status</label>
+      <select name="status">
+        <option value="">All</option>
+        {% for s in ['New','Contacted','Converted','Closed'] %}
+        <option value="{{ s }}" {{ 'selected' if status_filter==s }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Source</label>
+      <select name="source">
+        <option value="">All</option>
+        <option value="enquire" {{ 'selected' if source_filter=='enquire' }}>Enquire Form</option>
+        <option value="contact" {{ 'selected' if source_filter=='contact' }}>Contact Form</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-gold">Filter</button>
+    <a href="{{ url_for('admin_enquiries') }}" class="btn btn-outline">Reset</a>
+    <a href="{{ url_for('admin_enquiries_export', status=status_filter, source=source_filter, q=q) }}" class="btn btn-outline">⬇ Export CSV</a>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>Contact</th><th>Event</th><th>Requirement</th><th>Status</th><th>Received</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in enquiries %}
+      <tr>
+        <td>
+          <strong>{{ e.name }}</strong><br>
+          <span class="badge badge-{{ e.status|lower }}" style="margin-top:4px;">{{ e.source|capitalize }}</span>
+        </td>
+        <td>{{ e.phone }}<br><span style="color:var(--ink-500)">{{ e.email or '—' }}</span></td>
+        <td>{{ e.city or '—' }}<br><span style="color:var(--ink-500)">{{ e.event_date or '—' }}</span></td>
+        <td>{{ e.package or '—' }}<br><span style="color:var(--ink-500)">{{ e.requirement_type or '—' }}</span></td>
+        <td>
+          <form method="POST" action="{{ url_for('admin_enquiry_update', eid=e.id) }}">
+            <select name="status" onchange="this.form.submit()">
+              {% for s in ['New','Contacted','Converted','Closed'] %}
+              <option value="{{ s }}" {{ 'selected' if e.status==s }}>{{ s }}</option>
+              {% endfor %}
+            </select>
+            <input type="hidden" name="notes" value="{{ e.notes or '' }}">
+          </form>
+        </td>
+        <td>{{ e.created_at.strftime('%d %b %Y') }}<br><span style="color:var(--ink-500)">{{ e.created_at.strftime('%I:%M %p') }}</span></td>
+        <td>
+          <div class="pill-row">
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('detail-{{ e.id }}').classList.toggle('hidden-row')">Details</button>
+            <form method="POST" action="{{ url_for('admin_enquiry_delete', eid=e.id) }}" onsubmit="return confirm('Delete this enquiry?');">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      <tr id="detail-{{ e.id }}" class="hidden-row">
+        <td colspan="7" style="background:var(--ivory-200);">
+          <strong>Services:</strong> {{ e.services or '—' }}<br>
+          <strong>Message:</strong> <span class="modal-notes">{{ e.message or '—' }}</span><br><br>
+          <form method="POST" action="{{ url_for('admin_enquiry_update', eid=e.id) }}">
+            <input type="hidden" name="status" value="{{ e.status }}">
+            <label>Internal Notes</label>
+            <textarea name="notes" rows="2">{{ e.notes or '' }}</textarea>
+            <button type="submit" class="btn btn-primary btn-sm" style="margin-top:8px;">Save Notes</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="color:var(--ink-500)">No enquiries found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<style>.hidden-row{display:none;} select{padding:6px 8px; font-size:.8rem;}</style>
+{% endblock %}

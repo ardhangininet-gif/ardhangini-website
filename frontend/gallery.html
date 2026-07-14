@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery | Ardhangini</title>
+<meta name="description" content="Browse Ardhangini's wedding decor gallery — mandaps, mehendi, haldi, reception, and candid photography from real celebrations.">
+<meta property="og:title" content="Gallery | Ardhangini">
+<meta property="og:description" content="Real decor and candid moments from Ardhangini weddings.">
+<link rel="icon" href="assets/images/logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    colors: { maroon:{900:'#4a0812',800:'#63101c',700:'#7a1523',600:'#8f1c2b'}, gold:{600:'#a8791f',500:'#c1972f',400:'#d4af65',300:'#e6cd94'}, ivory:{100:'#fdfaf4',200:'#f7f1e4',300:'#efe4cf'}, ink:{900:'#241512',700:'#40302c',500:'#6b5850'} },
+    fontFamily: { display:['"Cormorant Garamond"','serif'], body:['Poppins','sans-serif'] }
+  }}}
+</script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="font-body">
+
+<section class="pt-28 md:pt-40 pb-10 md:pb-12 bg-ivory-200">
+  <div class="max-w-4xl mx-auto px-5 text-center reveal">
+    <div class="ornate-divider mb-5"><div class="line"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg><div class="line"></div></div>
+    <h1 class="font-display text-5xl text-maroon-800 mb-4">Gallery</h1>
+    <p class="text-ink-700 max-w-xl mx-auto">Every image here is from a real Ardhangini event — filter by function to see the style we bring to each.</p>
+  </div>
+</section>
+
+<section class="py-12 md:py-16">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div id="filter-tabs" class="flex flex-wrap justify-center gap-3 mb-12 reveal">
+      <button data-cat="all" class="filter-btn active px-5 py-2 rounded-full text-sm font-medium border border-gold-500 bg-maroon-800 text-ivory-100">All</button>
+      <button data-cat="decor" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500">Decor</button>
+      <button data-cat="mehendi" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500">Mehendi</button>
+      <button data-cat="haldi" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500">Haldi</button>
+      <button data-cat="reception" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500">Reception</button>
+      <button data-cat="candid" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500">Candid</button>
+    </div>
+
+    <div id="skeleton-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <!-- skeletons injected by JS, replaced by real grid -->
+    </div>
+    <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 hidden"></div>
+    <p id="empty-msg" class="text-center text-ink-500 mt-10 hidden">No photos in this category yet.</p>
+  </div>
+</section>
+
+<!-- ============ GOOGLE DRIVE GALLERY ============ -->
+<section class="py-12 md:py-16 bg-ivory-200">
+  <div class="max-w-5xl mx-auto px-5 md:px-8">
+    <div class="text-center mb-10 reveal">
+      <div class="ornate-divider mb-4"><div class="line"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg><div class="line"></div></div>
+      <h2 class="font-display text-4xl text-maroon-800 mb-3">More Photos From Our Drive</h2>
+      <p class="text-ink-500 max-w-xl mx-auto">Paste a Google Drive folder link below — every photo inside it opens right here, no download needed.</p>
+    </div>
+
+    <div class="bg-ivory-100 border border-ivory-300 rounded-lg p-6 md:p-8 reveal">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input type="url" id="drive-link-input" placeholder="Paste your Google Drive folder link here…"
+          class="flex-1 border border-ivory-300 rounded-full px-5 py-3 text-sm focus:outline-none focus:border-gold-500">
+        <button id="drive-load-btn" class="btn-primary px-7 py-3 rounded-full font-medium whitespace-nowrap">Load Photos</button>
+      </div>
+      <p id="drive-error" class="field-error mt-2" style="display:none;">That doesn't look like a Google Drive folder link. Copy the link using the "Share" button on the folder in Drive.</p>
+      <p class="text-xs text-ink-500 mt-3">Note: the folder's Drive sharing setting must be "Anyone with the link can view".</p>
+
+      <div id="drive-frame-wrap" class="hidden mt-7 rounded-lg overflow-hidden border border-ivory-300" style="height:600px;">
+        <iframe id="drive-frame" title="Photos from Google Drive" width="100%" height="100%" style="border:0"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/gallery.js"></script>
+<script>
+  const skeletonGrid = document.getElementById('skeleton-grid');
+  const galleryGrid = document.getElementById('gallery-grid');
+  const emptyMsg = document.getElementById('empty-msg');
+
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('div');
+    s.className = 'skeleton rounded-lg aspect-[3/4]';
+    skeletonGrid.appendChild(s);
+  }
+
+  let currentFilter = 'all';
+  let ALL_GALLERY_IMAGES = GALLERY_IMAGES.slice(); // static photos + any admin uploads (fetched below)
+
+  function renderGallery(filter) {
+    const filtered = filter === 'all' ? ALL_GALLERY_IMAGES : ALL_GALLERY_IMAGES.filter(img => img.category === filter);
+    galleryGrid.innerHTML = filtered.map((img, i) => `
+      <button class="gallery-item img-zoom rounded-lg overflow-hidden aspect-[3/4]" data-index="${i}" aria-label="Open ${img.alt}">
+        <img src="${img.src}" alt="${img.alt}" class="w-full h-full object-cover" loading="lazy">
+      </button>
+    `).join('');
+    emptyMsg.classList.toggle('hidden', filtered.length > 0);
+
+    galleryGrid.querySelectorAll('.gallery-item').forEach(btn => {
+      const imgEl = btn.querySelector('img');
+      if (imgEl.complete) imgEl.parentElement.classList.add('loaded');
+      else imgEl.addEventListener('load', () => imgEl.parentElement.classList.add('loaded'));
+      btn.addEventListener('click', () => openLightbox(filtered, parseInt(btn.dataset.index)));
+    });
+  }
+
+  // simulate brief loading state then reveal
+  setTimeout(() => {
+    skeletonGrid.classList.add('hidden');
+    galleryGrid.classList.remove('hidden');
+    renderGallery('all');
+  }, 500);
+
+  // Merge in photos uploaded through the admin panel (if backend is reachable)
+  fetch(window.ARDHANGINI_API_BASE + '/api/gallery')
+    .then(res => res.ok ? res.json() : Promise.reject(res))
+    .then(uploaded => {
+      if (Array.isArray(uploaded) && uploaded.length) {
+        ALL_GALLERY_IMAGES = uploaded.concat(GALLERY_IMAGES);
+        renderGallery(currentFilter);
+      }
+    })
+    .catch(() => { /* backend offline — static gallery photos still show fine */ });
+
+  document.getElementById('filter-tabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    currentFilter = btn.dataset.cat;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.remove('active', 'bg-maroon-800', 'text-ivory-100', 'border-gold-500');
+      b.classList.add('border-ivory-300', 'text-ink-700');
+    });
+    btn.classList.add('active', 'bg-maroon-800', 'text-ivory-100', 'border-gold-500');
+    btn.classList.remove('border-ivory-300', 'text-ink-700');
+    renderGallery(currentFilter);
+  });
+
+  // ---------- Google Drive folder gallery ----------
+  const driveInput = document.getElementById('drive-link-input');
+  const driveBtn = document.getElementById('drive-load-btn');
+  const driveError = document.getElementById('drive-error');
+  const driveFrameWrap = document.getElementById('drive-frame-wrap');
+  const driveFrame = document.getElementById('drive-frame');
+
+  function extractDriveFolderId(url) {
+    // Matches /folders/<id> or an id passed directly, or ?id=<id>
+    const patterns = [
+      /\/folders\/([a-zA-Z0-9_-]{10,})/,
+      /[?&]id=([a-zA-Z0-9_-]{10,})/,
+    ];
+    for (const p of patterns) {
+      const m = url.match(p);
+      if (m) return m[1];
+    }
+    // if the user just pasted a bare folder ID
+    if (/^[a-zA-Z0-9_-]{10,}$/.test(url.trim())) return url.trim();
+    return null;
+  }
+
+  function loadDriveFolder(url) {
+    const id = extractDriveFolderId(url);
+    if (!id) {
+      driveError.style.display = 'block';
+      driveFrameWrap.classList.add('hidden');
+      return;
+    }
+    driveError.style.display = 'none';
+    driveFrame.src = `https://drive.google.com/embeddedfolderview?id=${id}#grid`;
+    driveFrameWrap.classList.remove('hidden');
+    try { localStorage.setItem('ardhangini_drive_folder', url); } catch (e) {}
+  }
+
+  driveBtn.addEventListener('click', () => loadDriveFolder(driveInput.value));
+  driveInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); loadDriveFolder(driveInput.value); } });
+
+  // Restore last-used Drive link, if any
+  try {
+    const saved = localStorage.getItem('ardhangini_drive_folder');
+    if (saved) { driveInput.value = saved; loadDriveFolder(saved); }
+  } catch (e) {}
+</script>
+</body>
+</html>

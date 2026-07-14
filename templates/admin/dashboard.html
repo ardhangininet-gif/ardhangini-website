@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Dashboard</h1>
+    <div class="subtitle">Overview of enquiries and site activity</div>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="num">{{ total }}</div><div class="label">Total Enquiries</div></div>
+  <div class="stat-card" style="border-color:var(--maroon-700)"><div class="num">{{ new_count }}</div><div class="label">New</div></div>
+  <div class="stat-card" style="border-color:var(--gold-600)"><div class="num">{{ contacted_count }}</div><div class="label">Contacted</div></div>
+  <div class="stat-card" style="border-color:#1f7a3c"><div class="num">{{ converted_count }}</div><div class="label">Converted</div></div>
+  <div class="stat-card" style="border-color:var(--maroon-600)"><div class="num">{{ gallery_count }}</div><div class="label">Uploaded Gallery Photos</div></div>
+</div>
+
+<div class="card">
+  <h2 class="section-title">Recent Enquiries</h2>
+  <p class="section-sub">Latest 6 submissions from the Enquire &amp; Contact forms</p>
+  <table>
+    <thead><tr><th>Name</th><th>Phone</th><th>Source</th><th>Package</th><th>Status</th><th>Received</th></tr></thead>
+    <tbody>
+      {% for e in recent %}
+      <tr>
+        <td>{{ e.name }}</td>
+        <td>{{ e.phone }}</td>
+        <td>{{ e.source|capitalize }}</td>
+        <td>{{ e.package or '—' }}</td>
+        <td><span class="badge badge-{{ e.status|lower }}">{{ e.status }}</span></td>
+        <td>{{ e.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="color:var(--ink-500)">No enquiries yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div style="margin-top:16px;"><a href="{{ url_for('admin_enquiries') }}" class="btn btn-outline btn-sm">View All Enquiries →</a></div>
+</div>
+{% endblock %}

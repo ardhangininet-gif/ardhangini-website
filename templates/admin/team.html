@@ -1,0 +1,79 @@
+{% extends "admin/base.html" %}
+{% block title %}Team{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Team Members</h1>
+    <div class="subtitle">Shown in "The People Behind Ardhangini" on the About page — changes appear on the website instantly</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <h2 class="section-title">Add Team Member</h2>
+  <form method="POST" action="{{ url_for('admin_team_add') }}" enctype="multipart/form-data">
+    <div class="grid-2">
+      <div class="field">
+        <label>Name</label>
+        <input type="text" name="name" placeholder="e.g. Priya Nair" required>
+      </div>
+      <div class="field">
+        <label>Title / Role</label>
+        <input type="text" name="title" placeholder="e.g. Lead Decor Stylist" required>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Photo</label>
+        <input type="file" name="photo" accept="image/*" required>
+      </div>
+      <div class="field">
+        <label>Display Order</label>
+        <input type="number" name="display_order" value="{{ members|length + 1 }}">
+        <div class="hint">Lower numbers appear first</div>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Member</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2 class="section-title">Current Team ({{ members|length }})</h2>
+
+  {% if members %}
+  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; margin-top:16px;">
+    {% for m in members %}
+    <div style="border:1px solid var(--ivory-300); border-radius:10px; overflow:hidden; background:#fff;">
+      <img src="{{ url_for('frontend_files', filename=m.photo) }}"
+           alt="{{ m.name }}" style="width:100%; height:160px; object-fit:cover; display:block;">
+      <div style="padding:14px;">
+        <form method="POST" action="{{ url_for('admin_team_update', mid=m.id) }}" enctype="multipart/form-data">
+          <div class="field">
+            <label>Name</label>
+            <input type="text" name="name" value="{{ m.name }}" required>
+          </div>
+          <div class="field">
+            <label>Title / Role</label>
+            <input type="text" name="title" value="{{ m.title }}" required>
+          </div>
+          <div class="field">
+            <label>Display Order</label>
+            <input type="number" name="display_order" value="{{ m.display_order }}">
+          </div>
+          <div class="field">
+            <label>Replace Photo (optional)</label>
+            <input type="file" name="photo" accept="image/*">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="width:100%; margin-bottom:8px;">Save Changes</button>
+        </form>
+        <form method="POST" action="{{ url_for('admin_team_delete', mid=m.id) }}" onsubmit="return confirm('Remove this team member permanently?');">
+          <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="color:var(--ink-500); margin-top:16px;">No team members yet. Use the form above to add one.</p>
+  {% endif %}
+</div>
+{% endblock %}

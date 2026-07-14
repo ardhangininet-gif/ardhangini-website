@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin{% endblock %} | Ardhangini</title>
+<link rel="icon" href="/static/images/logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><span>Ardhangini Admin</span></div>
+    <nav>
+      <a href="/" target="_blank">🌐 Visit Website</a>
+      <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if active=='dashboard' }}">📊 Dashboard</a>
+      <a href="{{ url_for('admin_enquiries') }}" class="{{ 'active' if active=='enquiries' }}">📩 Enquiries</a>
+      <a href="{{ url_for('admin_gallery') }}" class="{{ 'active' if active=='gallery' }}">🖼️ Gallery</a>
+      <a href="{{ url_for('admin_team') }}" class="{{ 'active' if active=='team' }}">👥 Team</a>
+      <a href="{{ url_for('admin_settings') }}" class="{{ 'active' if active=='settings' }}">⚙️ Site Settings</a>
+      <a href="{{ url_for('admin_account') }}" class="{{ 'active' if active=='account' }}">🔐 Account</a>
+    </nav>
+    <div class="logout"><a href="{{ url_for('admin_logout') }}">↩ Logout ({{ session.get('admin_email','') }})</a></div>
+  </aside>
+
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ 'error' if category=='error' else 'success' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>
