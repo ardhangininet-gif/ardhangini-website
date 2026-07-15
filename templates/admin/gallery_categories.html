@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}Gallery Categories{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Gallery Categories</h1>
+    <div class="subtitle">These are the filter tabs on the Gallery page (All / Decor / Mehendi / ...). Add a new one, rename an existing one, or delete one — changes appear on the website instantly.</div>
+  </div>
+  <a href="{{ url_for('admin_gallery') }}" class="btn btn-primary btn-sm">← Back to Gallery Photos</a>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <h2 class="section-title">Add New Category</h2>
+  <form method="POST" action="{{ url_for('admin_gallery_category_add') }}">
+    <div class="field">
+      <label>Category Name</label>
+      <input type="text" name="name" placeholder="e.g. Sangeet" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Category</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2 class="section-title">Existing Categories ({{ categories|length }})</h2>
+
+  {% if categories %}
+  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-top:16px;">
+    {% for c in categories %}
+    <div style="border:1px solid var(--ivory-300); border-radius:10px; padding:14px; background:#fff;">
+      <form method="POST" action="{{ url_for('admin_gallery_category_update', cid=c.id) }}">
+        <div class="field">
+          <label>Name (rename here)</label>
+          <input type="text" name="name" value="{{ c.name }}" required>
+        </div>
+        <div class="field">
+          <label>Display Order</label>
+          <input type="number" name="display_order" value="{{ c.display_order }}">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="width:100%; margin-bottom:8px;">Save Changes</button>
+      </form>
+      <p style="font-size:12px; color:var(--ink-500); margin:6px 0;">{{ counts.get(c.slug, 0) }} photo(s) use this category</p>
+      <form method="POST" action="{{ url_for('admin_gallery_category_delete', cid=c.id) }}" onsubmit="return confirm('Delete this category permanently?');">
+        <button type="submit" class="btn btn-danger btn-sm" style="width:100%;" {{ 'disabled title="Move its photos to another category first"' if counts.get(c.slug, 0) else '' }}>Delete Category</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="color:var(--ink-500); margin-top:16px;">No categories yet. Use the form above to create one.</p>
+  {% endif %}
+</div>
+{% endblock %}
