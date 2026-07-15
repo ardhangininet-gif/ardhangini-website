@@ -13,7 +13,7 @@
   <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-top:16px;">
     {% for img in images %}
     <div style="border:1px solid var(--ivory-300); border-radius:10px; overflow:hidden; background:#fff;">
-      <img src="{{ url_for('frontend_files', filename=img.path) }}"
+      <img src="{{ resolve_image_url(img.path) }}"
            alt="{{ img.label }}" style="width:100%; height:140px; object-fit:cover; display:block;">
       <div style="padding:10px;">
         <p style="font-size:13px; color:var(--ink-700); margin-bottom:10px;">{{ img.label }}</p>
