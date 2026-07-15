@@ -1029,7 +1029,49 @@ def admin_pricing_delete(pid):
 @login_required
 def admin_images():
     images = SiteImage.query.order_by(SiteImage.key.asc()).all()
-    return render_template("admin/images.html", images=images, active="images")
+    images_dir = os.path.join(FRONTEND_DIR, "assets", "images")
+    existing_files = sorted(
+        [f for f in os.listdir(images_dir) if allowed_image(f) and f != "logo.png"]
+    ) if os.path.isdir(images_dir) else []
+    return render_template(
+        "admin/images.html", images=images, active="images", existing_files=existing_files
+    )
+
+
+@app.route("/admin/images/<key>/set-existing", methods=["POST"])
+@login_required
+def admin_image_set_existing(key):
+    """Point a site-image slot at a photo that already exists in
+    frontend/assets/images (e.g. 1.jpg ... 20.jpg, bg.jpg) instead of
+    uploading a new file."""
+    image = db.session.get(SiteImage, key)
+    if not image:
+        abort(404)
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+    filename = (request.form.get("filename") or "").strip()
+
+    images_dir = os.path.join(FRONTEND_DIR, "assets", "images")
+    safe_filename = os.path.basename(filename)
+    full_path = os.path.join(images_dir, safe_filename)
+
+    if not filename or not os.path.isfile(full_path):
+        message = "Please choose a valid existing image."
+        if is_ajax:
+            return jsonify({"ok": False, "message": message}), 400
+        flash(message, "error")
+        return redirect(url_for("admin_images"))
+
+    if image.path.startswith("assets/images/site_uploads/"):
+        old_path = os.path.join(FRONTEND_DIR, image.path)
+        if os.path.exists(old_path):
+            os.remove(old_path)
+
+    image.path = "assets/images/" + safe_filename
+    db.session.commit()
+    if is_ajax:
+        return jsonify({"ok": True, "message": f"'{image.label}' updated.", "image_url": resolve_image_url(image.path)})
+    flash(f"'{image.label}' updated.", "success")
+    return redirect(url_for("admin_images"))
 
 
 @app.route("/admin/images/<key>/update", methods=["POST"])
