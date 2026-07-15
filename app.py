@@ -257,6 +257,29 @@ class TeamMember(db.Model):
         }
 
 
+class Section(db.Model):
+    """Dynamic, admin-creatable content sections. The owner can add a brand
+    new section, rename it, edit its content, hide it, or delete it entirely
+    from the admin panel — no code changes needed."""
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(150), nullable=False)
+    slug = db.Column(db.String(150), unique=True, nullable=False)
+    content = db.Column(db.Text, default="")   # HTML/rich text content
+    display_order = db.Column(db.Integer, default=0)
+    active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "title": self.title,
+            "slug": self.slug,
+            "content": self.content,
+            "order": self.display_order,
+            "active": self.active,
+        }
+
+
 DEFAULT_SETTINGS = {
     "phone_number": "+919002434104",
     "whatsapp_number": "919002434104",
@@ -564,6 +587,14 @@ def api_chatbot_message():
 def api_team():
     members = TeamMember.query.order_by(TeamMember.display_order.asc(), TeamMember.id.asc()).all()
     return jsonify([m.to_dict() for m in members])
+
+
+@app.route("/api/sections", methods=["GET"])
+def api_sections():
+    """Returns every active, admin-created section in display order, for the
+    frontend to render dynamically."""
+    sections = Section.query.filter_by(active=True).order_by(Section.display_order.asc(), Section.id.asc()).all()
+    return jsonify([s.to_dict() for s in sections])
 
 
 # ----------------------------------------------------------------------------
@@ -1063,6 +1094,83 @@ def admin_team_delete(mid):
     db.session.commit()
     flash("Team member removed.", "success")
     return redirect(url_for("admin_team"))
+
+
+# ----------------------------------------------------------------------------
+# Admin — dynamic sections (create / rename / edit / delete any custom
+# section, entirely from the admin panel — no code changes needed)
+# ----------------------------------------------------------------------------
+@app.route("/admin/sections")
+@login_required
+def admin_sections():
+    sections = Section.query.order_by(Section.display_order.asc(), Section.id.asc()).all()
+    return render_template("admin/sections.html", sections=sections, active="sections")
+
+
+def _unique_slug(title, existing_id=None):
+    base = (title or "").strip().lower().replace(" ", "-") or f"section-{uuid.uuid4().hex[:6]}"
+    slug = base
+    query = Section.query.filter_by(slug=slug)
+    if existing_id:
+        query = query.filter(Section.id != existing_id)
+    if query.first():
+        slug = f"{base}-{uuid.uuid4().hex[:4]}"
+    return slug
+
+
+@app.route("/admin/sections/add", methods=["POST"])
+@login_required
+def admin_section_add():
+    title = request.form.get("title", "").strip()
+    if not title:
+        flash("Section title is required.", "error")
+        return redirect(url_for("admin_sections"))
+
+    max_order = db.session.query(db.func.max(Section.display_order)).scalar() or 0
+    section = Section(
+        title=title,
+        slug=_unique_slug(title),
+        content=request.form.get("content", "").strip(),
+        display_order=max_order + 1,
+        active=True,
+    )
+    db.session.add(section)
+    db.session.commit()
+    flash(f"Section '{title}' created.", "success")
+    return redirect(url_for("admin_sections"))
+
+
+@app.route("/admin/sections/<int:sid>/update", methods=["POST"])
+@login_required
+def admin_section_update(sid):
+    section = db.get_or_404(Section, sid)
+    new_title = request.form.get("title", section.title).strip()
+    if not new_title:
+        flash("Section title cannot be empty.", "error")
+        return redirect(url_for("admin_sections"))
+
+    if new_title != section.title:
+        section.slug = _unique_slug(new_title, existing_id=section.id)
+    section.title = new_title
+    section.content = request.form.get("content", section.content).strip()
+    section.active = request.form.get("active") == "on"
+    order = request.form.get("display_order", "").strip()
+    if order.lstrip("-").isdigit():
+        section.display_order = int(order)
+    db.session.commit()
+    flash(f"Section '{section.title}' updated.", "success")
+    return redirect(url_for("admin_sections"))
+
+
+@app.route("/admin/sections/<int:sid>/delete", methods=["POST"])
+@login_required
+def admin_section_delete(sid):
+    section = db.get_or_404(Section, sid)
+    title = section.title
+    db.session.delete(section)
+    db.session.commit()
+    flash(f"Section '{title}' deleted.", "success")
+    return redirect(url_for("admin_sections"))
 
 
 # ----------------------------------------------------------------------------
