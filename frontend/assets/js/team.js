@@ -11,11 +11,11 @@
   function cardHTML(member) {
     return `
       <div class="reveal text-center visible">
-        <div class="img-zoom rounded-full overflow-hidden w-40 h-40 mx-auto mb-5">
+        <div class="img-zoom rounded-full overflow-hidden w-16 h-16 sm:w-24 sm:h-24 lg:w-32 lg:h-32 mx-auto mb-3 md:mb-5">
           <img src="${member.src}" alt="${member.name} — ${member.title}" class="w-full h-full object-cover">
         </div>
-        <h3 class="font-display text-2xl text-maroon-800">${member.name}</h3>
-        <p class="text-gold-600 text-sm">${member.title}</p>
+        <h3 class="font-display text-sm sm:text-lg lg:text-xl text-maroon-800">${member.name}</h3>
+        <p class="text-gold-600 text-[11px] sm:text-xs lg:text-sm">${member.title}</p>
       </div>
     `;
   }
