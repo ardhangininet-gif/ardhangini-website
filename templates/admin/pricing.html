@@ -11,7 +11,7 @@
 {% for pkg in packages %}
 <div class="card" style="margin-bottom:24px;">
   <h2 class="section-title">{{ pkg.name }} {% if pkg.badge %}<span class="badge badge-new">{{ pkg.badge }}</span>{% endif %}</h2>
-  <form method="POST" action="{{ url_for('admin_pricing_update', pid=pkg.id) }}">
+  <form method="POST" action="{{ url_for('admin_pricing_update', pid=pkg.id) }}" class="ajax-simple-form">
     <div class="grid-2">
       <div class="field">
         <label>Package Name</label>
@@ -105,4 +105,37 @@
     <button type="submit" class="btn btn-primary">Add Package</button>
   </form>
 </div>
+
+<script>
+// Intercept each package "Save Changes" form so the page doesn't reload/scroll to top.
+document.querySelectorAll('.ajax-simple-form').forEach(function (form) {
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = form.querySelector('button[type="submit"]');
+    var originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+      .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+      .then(function (result) {
+        if (!result.ok || !result.data.ok) throw new Error(result.data.message || 'Failed');
+        btn.textContent = 'Saved ✓';
+        setTimeout(function () {
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }, 1200);
+      })
+      .catch(function (err) {
+        btn.textContent = 'Error — try again';
+        btn.disabled = false;
+        setTimeout(function () { btn.textContent = originalText; }, 2000);
+      });
+  });
+});
+</script>
 {% endblock %}
