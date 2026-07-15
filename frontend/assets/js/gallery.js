@@ -2,7 +2,12 @@
    Ardhangini — Lightbox + Gallery utilities (shared across pages)
    ========================================================================== */
 
-const GALLERY_IMAGES = [
+/* Fallback list — used only if /api/gallery can't be reached (backend
+   offline). Whenever the backend responds, GALLERY_IMAGES is replaced with
+   the live, owner-arranged list from the admin panel (see refreshGalleryImages
+   below), so any re-ordering, re-categorizing, or new uploads show up
+   immediately without editing this file. */
+let GALLERY_IMAGES = [
   { src: 'assets/images/2.jpg',  category: 'reception',  alt: 'Elegant reception stage decor with drapes' },
   { src: 'assets/images/3.jpg',  category: 'decor',      alt: 'Marigold and rose floral mandap arrangement' },
   { src: 'assets/images/4.jpg',  category: 'mehendi',    alt: 'Mehendi ceremony seating with floral swing' },
@@ -23,6 +28,21 @@ const GALLERY_IMAGES = [
   { src: 'assets/images/19.jpg', category: 'decor',      alt: 'Close-up of floral and drapery detailing' },
   { src: 'assets/images/20.jpg', category: 'candid',     alt: 'Candid laughter shared between families' },
 ];
+
+/* Pages that render the gallery grid (gallery.html) call this and re-render
+   once the live list arrives; it resolves to true if live data was applied. */
+function refreshGalleryImages() {
+  return fetch((window.ARDHANGINI_API_BASE || '') + '/api/gallery')
+    .then(function (res) { return res.ok ? res.json() : Promise.reject(res); })
+    .then(function (images) {
+      if (Array.isArray(images) && images.length) {
+        GALLERY_IMAGES = images;
+        return true;
+      }
+      return false;
+    })
+    .catch(function () { return false; });
+}
 
 function buildLightboxDOM() {
   if (document.getElementById('lightbox')) return;

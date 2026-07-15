@@ -4,7 +4,7 @@
 <div class="topbar">
   <div>
     <h1>Gallery Photos</h1>
-    <div class="subtitle">Upload new photos or delete existing ones — changes appear on the website's Gallery page instantly</div>
+    <div class="subtitle">Upload new photos, re-order them, move them between sections, or hide/delete them — changes appear on the website's Gallery page instantly</div>
   </div>
 </div>
 
@@ -35,26 +35,51 @@
 </div>
 
 <div class="card">
-  <h2 class="section-title">Uploaded Photos ({{ images|length }})</h2>
-  <p class="section-sub">These photos appear on the Gallery page in addition to the site's built-in photos</p>
+  <h2 class="section-title">All Photos ({{ images|length }})</h2>
+  <p class="section-sub">
+    Each photo has a <strong>Section</strong> (which filter tab it appears under) and an <strong>Order</strong> number — lower numbers show first within a section.
+    Untick <strong>Show on site</strong> to hide a photo without deleting it. Built-in studio photos can be hidden or re-arranged but not permanently deleted.
+  </p>
 
   {% if images %}
-  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; margin-top:16px;">
+  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-top:16px;">
     {% for img in images %}
     <div style="border:1px solid var(--ivory-300); border-radius:10px; overflow:hidden; background:#fff;">
-      <img src="{{ url_for('frontend_files', filename='assets/images/gallery_uploads/' + img.filename) }}"
-           alt="{{ img.alt_text }}" style="width:100%; height:130px; object-fit:cover; display:block;">
-      <div style="padding:10px;">
-        <span class="badge badge-new" style="margin-bottom:8px; display:inline-block;">{{ img.category|capitalize }}</span>
-        <form method="POST" action="{{ url_for('admin_gallery_delete', iid=img.id) }}" onsubmit="return confirm('Delete this photo permanently?');">
-          <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Delete</button>
-        </form>
-      </div>
+      <img src="{{ url_for('frontend_files', filename=img.path) }}"
+           alt="{{ img.alt_text }}" style="width:100%; height:140px; object-fit:cover; display:block;">
+      <form method="POST" action="{{ url_for('admin_gallery_update', iid=img.id) }}" style="padding:10px; display:flex; flex-direction:column; gap:8px;">
+        <span class="badge badge-new" style="align-self:flex-start;">{{ 'Built-in' if img.is_builtin else 'Uploaded' }}</span>
+        <div class="field" style="margin:0;">
+          <label style="font-size:12px;">Section</label>
+          <select name="category">
+            {% for c in categories %}
+            <option value="{{ c }}" {{ 'selected' if img.category==c }}>{{ c|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field" style="margin:0;">
+          <label style="font-size:12px;">Order</label>
+          <input type="number" name="display_order" value="{{ img.display_order }}" style="width:100%;">
+        </div>
+        <div class="field" style="margin:0;">
+          <label style="font-size:12px;">Caption / Alt text</label>
+          <input type="text" name="alt_text" value="{{ img.alt_text }}">
+        </div>
+        <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" name="active" {{ 'checked' if img.active }} style="width:auto;"> Show on site
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Save</button>
+      </form>
+      {% if not img.is_builtin %}
+      <form method="POST" action="{{ url_for('admin_gallery_delete', iid=img.id) }}" onsubmit="return confirm('Delete this photo permanently?');" style="padding:0 10px 10px;">
+        <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Delete</button>
+      </form>
+      {% endif %}
     </div>
     {% endfor %}
   </div>
   {% else %}
-  <p style="color:var(--ink-500); margin-top:16px;">No photos uploaded yet. Use the form above to add some.</p>
+  <p style="color:var(--ink-500); margin-top:16px;">No photos yet. Use the form above to add some.</p>
   {% endif %}
 </div>
 {% endblock %}

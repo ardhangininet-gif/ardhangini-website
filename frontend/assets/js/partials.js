@@ -122,7 +122,7 @@ function renderFooter() {
     </div>
     <div class="max-w-7xl mx-auto px-5 md:px-8 mt-12 pt-6 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-[var(--color-ivory-300)]">
       <p>&copy; ${new Date().getFullYear()} Ardhangini. All rights reserved.</p>
-      <p><span data-setting="address">Kolkata, West Bengal</span> &middot; <a href="#" data-setting="email" data-setting-keep-label class="hover:text-[var(--color-gold-300)]">hello@ardhangini.com</a> &middot; <a href="#" data-setting="phone_number" data-setting-keep-label class="hover:text-[var(--color-gold-300)]">+91 98XXX XXXXX</a></p>
+      <p><span data-setting="address">Kolkata, West Bengal</span> &middot; <a href="#" data-setting="email" class="hover:text-[var(--color-gold-300)]">ddutta.net@gmail.com</a> &middot; <a href="#" data-setting="phone_number" class="hover:text-[var(--color-gold-300)]">+91 98XXX XXXXX</a></p>
     </div>
   `;
   document.body.appendChild(footer);

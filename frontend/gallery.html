@@ -74,6 +74,7 @@
 </section>
 
 <script src="assets/js/config.js"></script>
+<script src="assets/js/chatbot.js"></script>
 <script src="assets/js/partials.js"></script>
 <script src="assets/js/gallery.js"></script>
 <script>
@@ -114,16 +115,15 @@
     renderGallery('all');
   }, 500);
 
-  // Merge in photos uploaded through the admin panel (if backend is reachable)
-  fetch(window.ARDHANGINI_API_BASE + '/api/gallery')
-    .then(res => res.ok ? res.json() : Promise.reject(res))
-    .then(uploaded => {
-      if (Array.isArray(uploaded) && uploaded.length) {
-        ALL_GALLERY_IMAGES = uploaded.concat(GALLERY_IMAGES);
-        renderGallery(currentFilter);
-      }
-    })
-    .catch(() => { /* backend offline — static gallery photos still show fine */ });
+  // Load the live, owner-arranged gallery (order/category/visibility all
+  // managed from the admin panel). Falls back to the static list above if
+  // the backend is unreachable.
+  refreshGalleryImages().then(loaded => {
+    if (loaded) {
+      ALL_GALLERY_IMAGES = GALLERY_IMAGES.slice();
+      renderGallery(currentFilter);
+    }
+  });
 
   document.getElementById('filter-tabs').addEventListener('click', (e) => {
     const btn = e.target.closest('.filter-btn');

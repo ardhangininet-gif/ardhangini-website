@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}Site Images{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Site Images</h1>
+    <div class="subtitle">Swap any of the featured photos used on the Home and About pages — the change appears on the live site immediately</div>
+  </div>
+</div>
+
+<div class="card">
+  <p class="section-sub">Gallery photos are managed separately under <strong>Gallery</strong>. Team photos are managed under <strong>Team</strong>. This page covers the other featured photos across the site.</p>
+  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-top:16px;">
+    {% for img in images %}
+    <div style="border:1px solid var(--ivory-300); border-radius:10px; overflow:hidden; background:#fff;">
+      <img src="{{ url_for('frontend_files', filename=img.path) }}"
+           alt="{{ img.label }}" style="width:100%; height:140px; object-fit:cover; display:block;">
+      <div style="padding:10px;">
+        <p style="font-size:13px; color:var(--ink-700); margin-bottom:10px;">{{ img.label }}</p>
+        <form method="POST" action="{{ url_for('admin_image_update', key=img.key) }}" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:8px;">
+          <input type="file" name="photo" accept="image/*" required>
+          <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Replace Photo</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

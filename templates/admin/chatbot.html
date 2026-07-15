@@ -1,0 +1,78 @@
+{% extends "admin/base.html" %}
+{% block title %}Chatbot{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Chat Assistant</h1>
+    <div class="subtitle">An AI chat widget (powered by Google Gemini) appears on every page. It only answers questions about Ardhangini and this website, replies in whatever language the visitor uses, and hands off to your WhatsApp for anything urgent it can't solve.</div>
+  </div>
+</div>
+
+<div class="card">
+  <form method="POST" action="{{ url_for('admin_chatbot') }}">
+    <label style="font-size:14px; display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+      <input type="checkbox" name="enabled" {{ 'checked' if cfg.enabled }} style="width:auto;"> Enable chat widget on the website
+    </label>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Assistant's name (shown to visitors)</label>
+        <input type="text" name="bot_name" value="{{ cfg.bot_name }}" placeholder="e.g. Priya, Ardhangini Assistant">
+      </div>
+      <div class="field">
+        <label>Assistant's gender</label>
+        <select name="bot_gender">
+          <option value="female" {{ 'selected' if cfg.bot_gender=='female' }}>Female</option>
+          <option value="male" {{ 'selected' if cfg.bot_gender=='male' }}>Male</option>
+          <option value="neutral" {{ 'selected' if cfg.bot_gender=='neutral' }}>Neutral</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Welcome message (shown when a visitor first opens the chat)</label>
+      <textarea name="welcome_message" rows="2">{{ cfg.welcome_message }}</textarea>
+      <p class="section-sub" style="margin-top:6px;">Use <code>{name}</code> anywhere you want the assistant's name to appear automatically.</p>
+    </div>
+
+    <div class="field">
+      <label>Google Gemini API key
+        {% if cfg.gemini_api_key %}
+          <span class="badge badge-new" style="margin-left:8px;">Currently set ✓</span>
+        {% else %}
+          <span class="badge" style="margin-left:8px; background:#f4dede; color:#7a1f1f;">Not set</span>
+        {% endif %}
+      </label>
+      <input type="password" name="gemini_api_key" placeholder="{{ 'Leave blank to keep the existing key' if cfg.gemini_api_key else 'Paste your Gemini API key here' }}" autocomplete="off">
+      <p class="section-sub" style="margin-top:6px;">
+        Get a free key from <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+        This key is stored on the server only and is never visible to website visitors. The field above always shows blank for security — that does <strong>not</strong> mean the saved key was removed; the "Currently set ✓" badge above tells you the real status.
+      </p>
+      {% if cfg.gemini_api_key %}
+      <label style="font-size:13px; display:flex; align-items:center; gap:6px; margin-top:8px;">
+        <input type="checkbox" name="clear_api_key" style="width:auto;"> Remove the saved API key (disables the chatbot)
+      </label>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Chatbot Settings</button>
+  </form>
+
+  {% if cfg.gemini_api_key %}
+  <form method="POST" action="{{ url_for('admin_chatbot_test') }}" style="margin-top:12px;">
+    <button type="submit" class="btn btn-outline btn-sm">Test Connection</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card" style="margin-top:24px;">
+  <h2 class="section-title">How it works</h2>
+  <ul style="font-size:14px; color:var(--ink-700); line-height:1.8; padding-left:20px;">
+    <li>Visitors can type <strong>or</strong> speak to the assistant (using their browser's microphone), and it can read replies aloud too.</li>
+    <li>It only discusses Ardhangini and this website — packages, pricing, gallery, contact info, and how to book.</li>
+    <li>It always replies in the same language the visitor used.</li>
+    <li>If a visitor describes something urgent it can't handle, it tells them it's connecting them to your team and shows a "Message us on WhatsApp" button, using the WhatsApp number set on the Site Settings page.</li>
+  </ul>
+  <p class="section-sub" style="margin-top:10px;">If the chat widget isn't replying, click <strong>Test Connection</strong> above — it will tell you the exact reason (invalid key, wrong permissions, quota exceeded, etc.) instead of a generic error.</p>
+</div>
+{% endblock %}

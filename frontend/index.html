@@ -64,12 +64,12 @@
     <div class="relative h-[320px] xs:h-[360px] sm:h-[440px] md:h-[520px] reveal" aria-hidden="true">
       <div class="hero-ring">
         <div class="hero-ring-track">
-          <img src="assets/images/8.jpg" alt="" style="top:10%;left:50%;">
-          <img src="assets/images/5.jpg" alt="" style="top:30%;left:84.64%;">
-          <img src="assets/images/9.jpg" alt="" style="top:70%;left:84.64%;">
-          <img src="assets/images/16.jpg" alt="" style="top:90%;left:50%;">
-          <img src="assets/images/4.jpg" alt="" style="top:70%;left:15.36%;">
-          <img src="assets/images/13.jpg" alt="" style="top:30%;left:15.36%;">
+          <img src="assets/images/8.jpg" data-image-key="home_hero_1" alt="" style="top:10%;left:50%;">
+          <img src="assets/images/5.jpg" data-image-key="home_hero_2" alt="" style="top:30%;left:84.64%;">
+          <img src="assets/images/9.jpg" data-image-key="home_hero_3" alt="" style="top:70%;left:84.64%;">
+          <img src="assets/images/16.jpg" data-image-key="home_hero_4" alt="" style="top:90%;left:50%;">
+          <img src="assets/images/4.jpg" data-image-key="home_hero_5" alt="" style="top:70%;left:15.36%;">
+          <img src="assets/images/13.jpg" data-image-key="home_hero_6" alt="" style="top:30%;left:15.36%;">
         </div>
         <div class="absolute inset-0 flex items-center justify-center">
           <div class="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full bg-maroon-800 flex items-center justify-center text-center p-4 sm:p-6 shadow-2xl">
@@ -85,7 +85,7 @@
 <section class="py-16 md:py-24 bg-ivory-200">
   <div class="max-w-7xl mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-14 items-center">
     <div class="img-zoom rounded-lg overflow-hidden reveal order-2 md:order-1">
-      <img src="assets/images/3.jpg" alt="Floral mandap arrangement styled by Ardhangini" class="w-full h-[420px] object-cover">
+      <img src="assets/images/3.jpg" data-image-key="home_story" alt="Floral mandap arrangement styled by Ardhangini" class="w-full h-[420px] object-cover">
     </div>
     <div class="reveal order-1 md:order-2">
       <div class="ornate-divider justify-start mb-4"><span class="text-sm tracking-[0.2em] uppercase text-gold-600">Our Story</span></div>
@@ -190,7 +190,7 @@
 
 <!-- ============ CTA BANNER ============ -->
 <section class="relative py-16 md:py-24 bg-gradient-to-br from-maroon-800 to-maroon-900 overflow-hidden">
-  <div class="absolute inset-0 opacity-10" style="background-image:url('assets/images/9.jpg'); background-size:cover; background-position:center;"></div>
+  <div class="absolute inset-0 opacity-10" data-image-key="home_cta_bg" style="background-image:url('assets/images/9.jpg'); background-size:cover; background-position:center;"></div>
   <div class="max-w-3xl mx-auto px-5 text-center relative z-10 reveal">
     <h2 class="font-display text-4xl sm:text-5xl text-ivory-100 mb-6">Ready to plan your dream wedding?</h2>
     <p class="text-ivory-300 mb-9 max-w-xl mx-auto">Tell us your date, city, and vision — we'll take it from there.</p>
@@ -199,6 +199,8 @@
 </section>
 
 <script src="assets/js/config.js"></script>
+<script src="assets/js/chatbot.js"></script>
+<script src="assets/js/site-images.js"></script>
 <script src="assets/js/partials.js"></script>
 <script src="assets/js/gallery.js"></script>
 <script>
