@@ -848,6 +848,8 @@ def admin_gallery_update(iid):
     image.alt_text = request.form.get("alt_text", image.alt_text).strip()
     image.active = request.form.get("active") == "on"
     db.session.commit()
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"ok": True, "message": "Photo updated."})
     flash("Photo updated.", "success")
     return redirect(url_for("admin_gallery"))
 
