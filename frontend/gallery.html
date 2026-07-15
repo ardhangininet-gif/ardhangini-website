@@ -33,11 +33,7 @@
   <div class="max-w-7xl mx-auto px-5 md:px-8">
     <div id="filter-tabs" class="flex flex-wrap justify-center gap-3 mb-12 reveal">
       <button data-cat="all" class="filter-btn active px-5 py-2 rounded-full text-sm font-medium border border-gold-500 bg-maroon-800 text-ivory-100">All</button>
-      <button data-cat="decor" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500">Decor</button>
-      <button data-cat="mehendi" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500">Mehendi</button>
-      <button data-cat="haldi" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500">Haldi</button>
-      <button data-cat="reception" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500">Reception</button>
-      <button data-cat="candid" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500">Candid</button>
+      <!-- Category buttons (Decor/Mehendi/Haldi/...) are injected dynamically by gallery.js from /api/gallery-categories, so admin-added/renamed/deleted categories show up automatically. -->
     </div>
 
     <div id="skeleton-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -124,6 +120,10 @@
       renderGallery(currentFilter);
     }
   });
+
+  // Build the category filter tabs (Decor/Mehendi/...) from the admin-managed
+  // list — any newly added, renamed, or deleted category shows up here.
+  refreshGalleryCategories();
 
   document.getElementById('filter-tabs').addEventListener('click', (e) => {
     const btn = e.target.closest('.filter-btn');
