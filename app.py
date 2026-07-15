@@ -12,6 +12,8 @@ import io
 import json
 import uuid
 import requests
+import cloudinary
+import cloudinary.uploader
 from datetime import datetime
 from functools import wraps
 
@@ -35,6 +37,29 @@ os.makedirs(os.path.join(BASE_DIR, "instance"), exist_ok=True)
 os.makedirs(GALLERY_UPLOAD_DIR, exist_ok=True)
 os.makedirs(TEAM_UPLOAD_DIR, exist_ok=True)
 os.makedirs(SITE_IMAGE_UPLOAD_DIR, exist_ok=True)
+
+# ----------------------------------------------------------------------------
+# Cloudinary: used to store admin-uploaded images (gallery / team / site
+# photos) so they survive redeploys. Falls back to saving on local disk
+# (old behaviour, NOT persistent on Render) if credentials aren't set.
+# ----------------------------------------------------------------------------
+CLOUDINARY_ENABLED = bool(os.environ.get("CLOUDINARY_URL", "").strip())
+if CLOUDINARY_ENABLED:
+    cloudinary.config(secure=True)  # reads CLOUDINARY_URL env var automatically
+
+
+def upload_image_to_cloudinary(file_storage, folder):
+    """Uploads a Flask file upload to Cloudinary and returns its public URL,
+    or None if Cloudinary isn't configured."""
+    if not CLOUDINARY_ENABLED:
+        return None
+    result = cloudinary.uploader.upload(
+        file_storage,
+        folder=f"ardhangini/{folder}",
+        resource_type="image",
+    )
+    return result.get("secure_url")
+
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "ardhangini-dev-secret-change-me")
@@ -721,11 +746,20 @@ def admin_gallery_upload():
             continue
         ext = file.filename.rsplit(".", 1)[1].lower()
         safe_name = f"{uuid.uuid4().hex}.{ext}"
-        file.save(os.path.join(GALLERY_UPLOAD_DIR, safe_name))
+
+        cloud_url = upload_image_to_cloudinary(file, "gallery")
+        if cloud_url:
+            image_path = cloud_url
+            stored_filename = None  # nothing to delete locally later
+        else:
+            file.save(os.path.join(GALLERY_UPLOAD_DIR, safe_name))
+            image_path = "assets/images/gallery_uploads/" + safe_name
+            stored_filename = safe_name
+
         max_order += 1
         db.session.add(GalleryImage(
-            filename=safe_name,
-            path="assets/images/gallery_uploads/" + safe_name,
+            filename=stored_filename,
+            path=image_path,
             category=category, alt_text=alt_text,
             display_order=max_order, is_builtin=False, active=True,
         ))
@@ -871,12 +905,19 @@ def admin_image_update(key):
         return redirect(url_for("admin_images"))
     ext = file.filename.rsplit(".", 1)[1].lower()
     safe_name = f"{uuid.uuid4().hex}.{ext}"
-    file.save(os.path.join(SITE_IMAGE_UPLOAD_DIR, safe_name))
+
+    cloud_url = upload_image_to_cloudinary(file, "site")
+    if cloud_url:
+        new_path = cloud_url
+    else:
+        file.save(os.path.join(SITE_IMAGE_UPLOAD_DIR, safe_name))
+        new_path = "assets/images/site_uploads/" + safe_name
+
     if image.path.startswith("assets/images/site_uploads/"):
         old_path = os.path.join(FRONTEND_DIR, image.path)
         if os.path.exists(old_path):
             os.remove(old_path)
-    image.path = "assets/images/site_uploads/" + safe_name
+    image.path = new_path
     db.session.commit()
     flash(f"'{image.label}' updated.", "success")
     return redirect(url_for("admin_images"))
@@ -950,8 +991,13 @@ def admin_team_add():
 
     ext = file.filename.rsplit(".", 1)[1].lower()
     safe_name = f"{uuid.uuid4().hex}.{ext}"
-    file.save(os.path.join(TEAM_UPLOAD_DIR, safe_name))
-    photo_path = "assets/images/team_uploads/" + safe_name
+
+    cloud_url = upload_image_to_cloudinary(file, "team")
+    if cloud_url:
+        photo_path = cloud_url
+    else:
+        file.save(os.path.join(TEAM_UPLOAD_DIR, safe_name))
+        photo_path = "assets/images/team_uploads/" + safe_name
 
     db.session.add(TeamMember(
         name=name, title=title, photo=photo_path,
@@ -985,13 +1031,20 @@ def admin_team_update(mid):
         else:
             ext = file.filename.rsplit(".", 1)[1].lower()
             safe_name = f"{uuid.uuid4().hex}.{ext}"
-            file.save(os.path.join(TEAM_UPLOAD_DIR, safe_name))
+
+            cloud_url = upload_image_to_cloudinary(file, "team")
+            if cloud_url:
+                new_photo_path = cloud_url
+            else:
+                file.save(os.path.join(TEAM_UPLOAD_DIR, safe_name))
+                new_photo_path = "assets/images/team_uploads/" + safe_name
+
             # remove old uploaded photo if it was one of ours (leave built-in defaults untouched)
             if member.photo.startswith("assets/images/team_uploads/"):
                 old_path = os.path.join(FRONTEND_DIR, member.photo)
                 if os.path.exists(old_path):
                     os.remove(old_path)
-            member.photo = "assets/images/team_uploads/" + safe_name
+            member.photo = new_photo_path
 
     db.session.commit()
     flash("Team member updated.", "success")
@@ -1070,6 +1123,18 @@ def frontend_files(filename):
     if not os.path.isfile(full_path):
         abort(404)
     return send_from_directory(FRONTEND_DIR, filename)
+
+
+@app.template_global()
+def resolve_image_url(path):
+    """Used in admin templates: image paths are either a full Cloudinary
+    URL (new uploads) or a path relative to /frontend (old/local uploads
+    and built-in photos) — this returns the right <img src> for either."""
+    if not path:
+        return ""
+    if path.startswith("http://") or path.startswith("https://"):
+        return path
+    return url_for("frontend_files", filename=path)
 
 
 # ----------------------------------------------------------------------------
