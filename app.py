@@ -1121,6 +1121,14 @@ def create_app():
     return app
 
 
+# Ensure the database and default data exist whenever this module is imported,
+# whether by "python run.py"/"python app.py" or by a production server like
+# gunicorn (which imports app:app directly and never hits __main__ below).
+with app.app_context():
+    _init_db()
+
+
 if __name__ == "__main__":
-    create_app()
-    app.run(debug=True, port=5000, host="0.0.0.0")
+    port = int(os.environ.get("PORT", 5000))
+    debug_mode = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    app.run(debug=debug_mode, port=port, host="0.0.0.0")
