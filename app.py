@@ -978,6 +978,8 @@ def admin_pricing_update(pid):
         package.display_order = int(order)
     package.set_features(_features_from_form())
     db.session.commit()
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"ok": True, "message": f"'{package.name}' package updated."})
     flash(f"'{package.name}' package updated.", "success")
     return redirect(url_for("admin_pricing"))
 
@@ -1037,7 +1039,10 @@ def admin_image_update(key):
     if not image:
         abort(404)
     file = request.files.get("photo")
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
     if not file or file.filename == "" or not allowed_image(file.filename):
+        if is_ajax:
+            return jsonify({"ok": False, "message": "Please choose a photo (jpg, jpeg, png, webp or gif)."}), 400
         flash("Please choose a photo (jpg, jpeg, png, webp or gif).", "error")
         return redirect(url_for("admin_images"))
     ext = file.filename.rsplit(".", 1)[1].lower()
@@ -1056,6 +1061,8 @@ def admin_image_update(key):
             os.remove(old_path)
     image.path = new_path
     db.session.commit()
+    if is_ajax:
+        return jsonify({"ok": True, "message": f"'{image.label}' updated.", "image_url": resolve_image_url(image.path)})
     flash(f"'{image.label}' updated.", "success")
     return redirect(url_for("admin_images"))
 
@@ -1149,11 +1156,14 @@ def admin_team_add():
 @login_required
 def admin_team_update(mid):
     member = db.get_or_404(TeamMember, mid)
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
     name = request.form.get("name", "").strip()
     title = request.form.get("title", "").strip()
     order = request.form.get("display_order", "0").strip()
 
     if not name or not title:
+        if is_ajax:
+            return jsonify({"ok": False, "message": "Name and title are required."}), 400
         flash("Name and title are required.", "error")
         return redirect(url_for("admin_team"))
 
@@ -1184,6 +1194,8 @@ def admin_team_update(mid):
             member.photo = new_photo_path
 
     db.session.commit()
+    if is_ajax:
+        return jsonify({"ok": True, "message": "Team member updated.", "photo_url": resolve_image_url(member.photo)})
     flash("Team member updated.", "success")
     return redirect(url_for("admin_team"))
 
@@ -1250,8 +1262,11 @@ def admin_section_add():
 @login_required
 def admin_section_update(sid):
     section = db.get_or_404(Section, sid)
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
     new_title = request.form.get("title", section.title).strip()
     if not new_title:
+        if is_ajax:
+            return jsonify({"ok": False, "message": "Section title cannot be empty."}), 400
         flash("Section title cannot be empty.", "error")
         return redirect(url_for("admin_sections"))
 
@@ -1264,6 +1279,8 @@ def admin_section_update(sid):
     if order.lstrip("-").isdigit():
         section.display_order = int(order)
     db.session.commit()
+    if is_ajax:
+        return jsonify({"ok": True, "message": f"Section '{section.title}' updated."})
     flash(f"Section '{section.title}' updated.", "success")
     return redirect(url_for("admin_sections"))
 
