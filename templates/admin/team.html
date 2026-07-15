@@ -43,7 +43,7 @@
   <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; margin-top:16px;">
     {% for m in members %}
     <div style="border:1px solid var(--ivory-300); border-radius:10px; overflow:hidden; background:#fff;">
-      <img src="{{ url_for('frontend_files', filename=m.photo) }}"
+      <img src="{{ resolve_image_url(m.photo) }}"
            alt="{{ m.name }}" style="width:100%; height:160px; object-fit:cover; display:block;">
       <div style="padding:14px;">
         <form method="POST" action="{{ url_for('admin_team_update', mid=m.id) }}" enctype="multipart/form-data">
