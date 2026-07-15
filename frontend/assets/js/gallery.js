@@ -44,6 +44,29 @@ function refreshGalleryImages() {
     .catch(function () { return false; });
 }
 
+/* Pages with a #filter-tabs element call this to inject the current
+   category buttons (Decor/Mehendi/...) after the "All" button, straight from
+   the admin-managed category list. Falls back to leaving just "All" if the
+   backend is unreachable. */
+function refreshGalleryCategories() {
+  const tabs = document.getElementById('filter-tabs');
+  if (!tabs) return Promise.resolve(false);
+  return fetch((window.ARDHANGINI_API_BASE || '') + '/api/gallery-categories')
+    .then(function (res) { return res.ok ? res.json() : Promise.reject(res); })
+    .then(function (cats) {
+      if (!Array.isArray(cats)) return false;
+      cats.forEach(function (c) {
+        const btn = document.createElement('button');
+        btn.dataset.cat = c.slug;
+        btn.className = 'filter-btn px-5 py-2 rounded-full text-sm font-medium border border-ivory-300 text-ink-700 hover:border-gold-500';
+        btn.textContent = c.name;
+        tabs.appendChild(btn);
+      });
+      return true;
+    })
+    .catch(function () { return false; });
+}
+
 function buildLightboxDOM() {
   if (document.getElementById('lightbox')) return;
   const lb = document.createElement('div');
