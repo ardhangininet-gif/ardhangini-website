@@ -162,6 +162,19 @@ class GalleryImage(db.Model):
         }
 
 
+class GalleryCategory(db.Model):
+    """The filter tabs shown on the Gallery page (All/Decor/Mehendi/...) and
+    the 'Category' dropdown in the admin upload form. The owner can add a
+    new one, rename it, or delete it entirely from the admin panel."""
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(40), unique=True, nullable=False)   # stable id used in GalleryImage.category, never changes
+    name = db.Column(db.String(60), nullable=False)                 # display label — this is what "rename" changes
+    display_order = db.Column(db.Integer, default=0)
+
+    def to_dict(self):
+        return {"slug": self.slug, "name": self.name, "order": self.display_order}
+
+
 class Package(db.Model):
     """A pricing package (Basic / Premium / Ultra / any custom one the owner
     adds). Every visible detail — name, price, guest info, and the list of
@@ -296,7 +309,9 @@ DEFAULT_SETTINGS = {
     "ultra_price": "4,95,000",
 }
 
-GALLERY_CATEGORIES = ["decor", "mehendi", "haldi", "reception", "candid"]
+# Seed list used only once, on first run, to populate the GalleryCategory
+# table. After that, categories are fully managed from the admin panel.
+GALLERY_CATEGORIES_SEED = ["Decor", "Mehendi", "Haldi", "Reception", "Candid"]
 
 # The photos that originally shipped hardcoded inside assets/js/gallery.js.
 # Seeded into the GalleryImage table once, on first run, so they become
@@ -434,6 +449,14 @@ def api_gallery():
               .order_by(GalleryImage.category.asc(), GalleryImage.display_order.asc(), GalleryImage.id.asc())
               .all())
     return jsonify([img.to_dict() for img in images])
+
+
+@app.route("/api/gallery-categories", methods=["GET"])
+def api_gallery_categories():
+    """Returns the current filter-tab categories in order, for the Gallery
+    page to build its tabs dynamically."""
+    cats = GalleryCategory.query.order_by(GalleryCategory.display_order.asc(), GalleryCategory.id.asc()).all()
+    return jsonify([c.to_dict() for c in cats])
 
 
 @app.route("/api/packages", methods=["GET"])
@@ -745,13 +768,21 @@ def admin_settings():
 # ----------------------------------------------------------------------------
 # Admin — gallery (upload / delete photos)
 # ----------------------------------------------------------------------------
+def _gallery_categories():
+    return GalleryCategory.query.order_by(GalleryCategory.display_order.asc(), GalleryCategory.id.asc()).all()
+
+
+def _gallery_category_slugs():
+    return [c.slug for c in _gallery_categories()]
+
+
 @app.route("/admin/gallery")
 @login_required
 def admin_gallery():
     images = (GalleryImage.query
               .order_by(GalleryImage.category.asc(), GalleryImage.display_order.asc(), GalleryImage.id.asc())
               .all())
-    return render_template("admin/gallery.html", images=images, categories=GALLERY_CATEGORIES, active="gallery")
+    return render_template("admin/gallery.html", images=images, categories=_gallery_categories(), active="gallery")
 
 
 @app.route("/admin/gallery/upload", methods=["POST"])
@@ -761,8 +792,8 @@ def admin_gallery_upload():
     category = request.form.get("category", "decor")
     alt_text = request.form.get("alt_text", "").strip()
 
-    if category not in GALLERY_CATEGORIES:
-        category = "decor"
+    if category not in _gallery_category_slugs():
+        category = _gallery_category_slugs()[0] if _gallery_category_slugs() else "decor"
 
     # New uploads go after whatever already has the highest order number in
     # that category, so they show up last until the owner re-orders them.
@@ -809,7 +840,7 @@ def admin_gallery_upload():
 def admin_gallery_update(iid):
     image = db.get_or_404(GalleryImage, iid)
     category = request.form.get("category", image.category)
-    if category in GALLERY_CATEGORIES:
+    if category in _gallery_category_slugs():
         image.category = category
     order = request.form.get("display_order", "").strip()
     if order.lstrip("-").isdigit():
@@ -836,6 +867,79 @@ def admin_gallery_delete(iid):
     db.session.commit()
     flash("Photo deleted.", "success")
     return redirect(url_for("admin_gallery"))
+
+
+# ----------------------------------------------------------------------------
+# Admin — gallery categories (the filter tabs: All/Decor/Mehendi/... — create
+# new ones, rename them, or delete them from the admin panel)
+# ----------------------------------------------------------------------------
+@app.route("/admin/gallery-categories")
+@login_required
+def admin_gallery_categories():
+    categories = _gallery_categories()
+    # how many photos currently use each category, so the delete button can warn appropriately
+    counts = {c.slug: GalleryImage.query.filter_by(category=c.slug).count() for c in categories}
+    return render_template("admin/gallery_categories.html", categories=categories, counts=counts, active="gallery")
+
+
+def _unique_category_slug(name):
+    base = (name or "").strip().lower().replace(" ", "-") or f"category-{uuid.uuid4().hex[:6]}"
+    slug = base
+    if GalleryCategory.query.filter_by(slug=slug).first():
+        slug = f"{base}-{uuid.uuid4().hex[:4]}"
+    return slug
+
+
+@app.route("/admin/gallery-categories/add", methods=["POST"])
+@login_required
+def admin_gallery_category_add():
+    name = request.form.get("name", "").strip()
+    if not name:
+        flash("Category name is required.", "error")
+        return redirect(url_for("admin_gallery_categories"))
+
+    max_order = db.session.query(db.func.max(GalleryCategory.display_order)).scalar() or 0
+    db.session.add(GalleryCategory(
+        slug=_unique_category_slug(name),
+        name=name,
+        display_order=max_order + 1,
+    ))
+    db.session.commit()
+    flash(f"Category '{name}' created.", "success")
+    return redirect(url_for("admin_gallery_categories"))
+
+
+@app.route("/admin/gallery-categories/<int:cid>/update", methods=["POST"])
+@login_required
+def admin_gallery_category_update(cid):
+    category = db.get_or_404(GalleryCategory, cid)
+    new_name = request.form.get("name", category.name).strip()
+    if not new_name:
+        flash("Category name cannot be empty.", "error")
+        return redirect(url_for("admin_gallery_categories"))
+    category.name = new_name  # renaming only changes the display label; the slug (and linked photos) stay put
+    order = request.form.get("display_order", "").strip()
+    if order.lstrip("-").isdigit():
+        category.display_order = int(order)
+    db.session.commit()
+    flash(f"Category renamed to '{category.name}'.", "success")
+    return redirect(url_for("admin_gallery_categories"))
+
+
+@app.route("/admin/gallery-categories/<int:cid>/delete", methods=["POST"])
+@login_required
+def admin_gallery_category_delete(cid):
+    category = db.get_or_404(GalleryCategory, cid)
+    photo_count = GalleryImage.query.filter_by(category=category.slug).count()
+    if photo_count:
+        flash(f"Can't delete '{category.name}' — {photo_count} photo(s) still use it. "
+              f"Move them to another category first (Gallery Photos page).", "error")
+        return redirect(url_for("admin_gallery_categories"))
+    name = category.name
+    db.session.delete(category)
+    db.session.commit()
+    flash(f"Category '{name}' deleted.", "success")
+    return redirect(url_for("admin_gallery_categories"))
 
 
 # ----------------------------------------------------------------------------
@@ -1269,6 +1373,9 @@ def _init_db():
             TeamMember(name="Rohit Basak", title="Head of Planning", photo="assets/images/11.jpg", display_order=2),
             TeamMember(name="Meera Dutta", title="Lead Photographer", photo="assets/images/15.jpg", display_order=3),
         ])
+    if GalleryCategory.query.count() == 0:
+        for idx, name in enumerate(GALLERY_CATEGORIES_SEED, start=1):
+            db.session.add(GalleryCategory(slug=name.lower(), name=name, display_order=idx))
     if GalleryImage.query.count() == 0:
         for idx, (path, category, alt) in enumerate(BUILTIN_GALLERY_SEED, start=1):
             db.session.add(GalleryImage(
