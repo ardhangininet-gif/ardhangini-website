@@ -12,9 +12,6 @@
   let WELCOME_MESSAGE = "Hi! I'm Ardhangini Assistant. Ask me anything about Ardhangini — packages, pricing, gallery, or how to book.";
   let WHATSAPP_NUMBER = '';
   let HISTORY = [];
-  let listening = false;
-  let voiceReplyEnabled = false;
-  let recognition = null;
 
   function escapeHTML(str) {
     const div = document.createElement('div');
@@ -43,9 +40,6 @@
           <a id="chat-whatsapp-link" href="#" target="_blank" rel="noopener" style="display:block; text-align:center; background:#25D366; color:#fff; padding:10px; border-radius:24px; font-weight:500; text-decoration:none; font-size:13px;">Message us on WhatsApp</a>
         </div>
         <div style="padding:10px 12px; border-top:1px solid #efe4cf; display:flex; gap:8px; align-items:center;">
-          <button id="chat-mic-btn" aria-label="Speak your message" style="flex-shrink:0; width:36px; height:36px; border-radius:50%; border:1px solid #efe4cf; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg>
-          </button>
           <input id="chat-text-input" type="text" placeholder="Type your message…" style="flex:1; min-width:0; border:1px solid #efe4cf; border-radius:20px; padding:9px 14px; font-size:14px; outline:none;">
           <button id="chat-send-btn" aria-label="Send" style="flex-shrink:0; width:36px; height:36px; border-radius:50%; border:none; background:var(--color-gold-500,#c1972f); color:#4a0812; cursor:pointer; display:flex; align-items:center; justify-content:center;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
@@ -82,14 +76,8 @@
   }
 
   function speak(text) {
-    if (!voiceReplyEnabled || !window.speechSynthesis) return;
-    try {
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.pitch = BOT_GENDER === 'male' ? 0.85 : (BOT_GENDER === 'female' ? 1.15 : 1.0);
-      utter.rate = 1.0;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utter);
-    } catch (e) { /* speech synthesis unsupported — ignore */ }
+    // Voice output disabled.
+    return;
   }
 
   function showWhatsAppCta(conversationSummary) {
@@ -137,45 +125,6 @@
       });
   }
 
-  function initVoiceInput() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const micBtn = document.getElementById('chat-mic-btn');
-    if (!SpeechRecognition) {
-      micBtn.style.display = 'none';
-      return;
-    }
-    recognition = new SpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = false;
-
-    recognition.onresult = function (event) {
-      const transcript = event.results[0][0].transcript;
-      voiceReplyEnabled = true; // if they spoke, read the reply back too
-      sendMessage(transcript);
-    };
-    recognition.onend = function () {
-      listening = false;
-      micBtn.style.background = '#fff';
-    };
-    recognition.onerror = function () {
-      listening = false;
-      micBtn.style.background = '#fff';
-    };
-
-    micBtn.addEventListener('click', function () {
-      if (listening) {
-        recognition.stop();
-        return;
-      }
-      try {
-        recognition.lang = (navigator.language || 'en-US');
-        recognition.start();
-        listening = true;
-        micBtn.style.background = 'var(--color-gold-300,#e6cd94)';
-      } catch (e) { /* already started or unsupported — ignore */ }
-    });
-  }
-
   function initWidget() {
     buildWidgetDOM();
 
@@ -201,8 +150,6 @@
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); sendMessage(input.value); }
     });
-
-    initVoiceInput();
   }
 
   fetch((window.ARDHANGINI_API_BASE || '') + '/api/chatbot/config')
