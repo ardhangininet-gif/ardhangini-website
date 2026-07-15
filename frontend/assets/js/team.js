@@ -10,7 +10,7 @@
 
   function cardHTML(member) {
     return `
-      <div class="reveal text-center visible">
+      <div class="reveal text-center visible basis-[30%] max-w-[30%] lg:basis-[15%] lg:max-w-[15%]">
         <div class="img-zoom rounded-full overflow-hidden w-16 h-16 sm:w-24 sm:h-24 lg:w-32 lg:h-32 mx-auto mb-3 md:mb-5">
           <img src="${member.src}" alt="${member.name} — ${member.title}" class="w-full h-full object-cover">
         </div>
