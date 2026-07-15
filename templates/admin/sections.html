@@ -1,1 +1,62 @@
+{% extends "admin/base.html" %}
+{% block title %}Sections{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Sections</h1>
+    <div class="subtitle">Create brand new content sections, rename them, edit their content, or delete them — no code changes needed. New sections appear on the website via <code>/api/sections</code>.</div>
+  </div>
+</div>
 
+<div class="card" style="margin-bottom:24px;">
+  <h2 class="section-title">Add New Section</h2>
+  <form method="POST" action="{{ url_for('admin_section_add') }}">
+    <div class="field">
+      <label>Section Title</label>
+      <input type="text" name="title" placeholder="e.g. Testimonials" required>
+    </div>
+    <div class="field">
+      <label>Content</label>
+      <textarea name="content" rows="4" placeholder="Text or HTML shown inside this section"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Section</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2 class="section-title">Existing Sections ({{ sections|length }})</h2>
+
+  {% if sections %}
+  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; margin-top:16px;">
+    {% for s in sections %}
+    <div style="border:1px solid var(--ivory-300); border-radius:10px; padding:14px; background:#fff;">
+      <form method="POST" action="{{ url_for('admin_section_update', sid=s.id) }}">
+        <div class="field">
+          <label>Title (rename here)</label>
+          <input type="text" name="title" value="{{ s.title }}" required>
+        </div>
+        <div class="field">
+          <label>Content</label>
+          <textarea name="content" rows="4">{{ s.content }}</textarea>
+        </div>
+        <div class="field">
+          <label>Display Order</label>
+          <input type="number" name="display_order" value="{{ s.display_order }}">
+        </div>
+        <div class="field" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" name="active" id="active-{{ s.id }}" {{ 'checked' if s.active }} style="width:auto;">
+          <label for="active-{{ s.id }}" style="margin:0;">Show on site</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="width:100%; margin-bottom:8px;">Save Changes</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin_section_delete', sid=s.id) }}" onsubmit="return confirm('Delete this section permanently?');">
+        <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Delete Section</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="color:var(--ink-500); margin-top:16px;">No custom sections yet. Use the form above to create one.</p>
+  {% endif %}
+</div>
+{% endblock %}
