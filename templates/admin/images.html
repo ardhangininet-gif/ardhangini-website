@@ -17,10 +17,24 @@
            alt="{{ img.label }}" style="width:100%; height:140px; object-fit:cover; display:block;">
       <div style="padding:10px;">
         <p style="font-size:13px; color:var(--ink-700); margin-bottom:10px;">{{ img.label }}</p>
-        <form method="POST" action="{{ url_for('admin_image_update', key=img.key) }}" enctype="multipart/form-data" class="ajax-card-form" style="display:flex; flex-direction:column; gap:8px;">
-          <input type="file" name="photo" accept="image/*" required>
-          <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Replace Photo</button>
+
+        <form method="POST" action="{{ url_for('admin_image_set_existing', key=img.key) }}" class="ajax-card-form" style="display:flex; flex-direction:column; gap:8px; margin-bottom:8px;">
+          <select name="filename" required style="width:100%; padding:6px; border:1px solid var(--ivory-300); border-radius:6px; font-size:13px;">
+            <option value="" disabled selected>Choose an existing image…</option>
+            {% for f in existing_files %}
+            <option value="{{ f }}">{{ f }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Use This Photo</button>
         </form>
+
+        <details>
+          <summary style="font-size:12px; color:var(--ink-500); cursor:pointer; margin-bottom:6px;">Or upload a new photo instead</summary>
+          <form method="POST" action="{{ url_for('admin_image_update', key=img.key) }}" enctype="multipart/form-data" class="ajax-card-form" style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
+            <input type="file" name="photo" accept="image/*" required>
+            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Replace Photo</button>
+          </form>
+        </details>
       </div>
     </div>
     {% endfor %}
