@@ -6,6 +6,7 @@
     <h1>Gallery Photos</h1>
     <div class="subtitle">Upload new photos, re-order them, move them between sections, or hide/delete them — changes appear on the website's Gallery page instantly</div>
   </div>
+  <a href="{{ url_for('admin_gallery_categories') }}" class="btn btn-primary btn-sm">🏷️ Manage Categories</a>
 </div>
 
 <div class="card" style="margin-bottom:24px;">
@@ -21,7 +22,7 @@
         <label>Category</label>
         <select name="category">
           {% for c in categories %}
-          <option value="{{ c }}">{{ c|capitalize }}</option>
+          <option value="{{ c.slug }}">{{ c.name }}</option>
           {% endfor %}
         </select>
       </div>
@@ -53,7 +54,7 @@
           <label style="font-size:12px;">Section</label>
           <select name="category">
             {% for c in categories %}
-            <option value="{{ c }}" {{ 'selected' if img.category==c }}>{{ c|capitalize }}</option>
+            <option value="{{ c.slug }}" {{ 'selected' if img.category==c.slug }}>{{ c.name }}</option>
             {% endfor %}
           </select>
         </div>
