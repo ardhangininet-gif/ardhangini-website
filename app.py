@@ -307,6 +307,8 @@ DEFAULT_SETTINGS = {
     "basic_price": "1,25,000",
     "premium_price": "2,75,000",
     "ultra_price": "4,95,000",
+    "cta_button_text": "Book a Consultation",
+    "cta_button_url": "enquire.html",
 }
 
 # Seed list used only once, on first run, to populate the GalleryCategory
