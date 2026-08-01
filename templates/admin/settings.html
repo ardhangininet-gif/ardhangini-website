@@ -53,6 +53,22 @@
   </div>
 
   <div class="card" style="margin-bottom:20px;">
+    <h2 class="section-title">Consultation Button</h2>
+    <p class="section-sub">Controls the "Book a Consultation" button in the navbar — change its label or point it to any page/link</p>
+    <div class="grid-2">
+      <div class="field">
+        <label>Button Text</label>
+        <input type="text" name="cta_button_text" value="{{ settings.cta_button_text }}">
+      </div>
+      <div class="field">
+        <label>Button URL</label>
+        <input type="text" name="cta_button_url" value="{{ settings.cta_button_url }}">
+        <div class="hint">e.g. enquire.html, contact.html, or a full link like https://wa.me/919002434104</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
     <h2 class="section-title">Pricing Packages</h2>
     <p class="section-sub">Amounts shown on the Pricing page (₹)</p>
     <div class="grid-2">
