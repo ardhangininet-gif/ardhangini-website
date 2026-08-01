@@ -39,7 +39,7 @@ function renderNavbar() {
         ${links}
       </div>
       <div class="hidden md:flex items-center gap-3">
-        <a href="enquire.html" class="btn-primary px-5 py-2.5 rounded-full text-sm">Book a Consultation</a>
+        <a href="enquire.html" data-setting="cta_button_url" data-setting-attr="href" class="btn-primary px-5 py-2.5 rounded-full text-sm"><span data-setting="cta_button_text">Book a Consultation</span></a>
       </div>
       <button id="hamburger-btn" aria-label="Open menu" class="md:hidden text-[var(--color-maroon-800)]">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -53,7 +53,7 @@ function renderNavbar() {
         </button>
       </div>
       ${mobileLinks}
-      <a href="enquire.html" class="btn-primary block text-center mt-6 px-5 py-3 rounded-full text-sm">Book a Consultation</a>
+      <a href="enquire.html" data-setting="cta_button_url" data-setting-attr="href" class="btn-primary block text-center mt-6 px-5 py-3 rounded-full text-sm"><span data-setting="cta_button_text">Book a Consultation</span></a>
     </div>
     <div id="menu-backdrop" class="hidden fixed inset-0 bg-black/40 z-40"></div>
   `;
